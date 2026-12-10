@@ -8,7 +8,7 @@ from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import WebAppInfo, MenuButtonWebApp, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from app import db, is_admin, ADMIN, TOKEN, OWNERS
 
-WEBAPP_URL = os.getenv('WEBAPP_URL', '')
+WEBAPP_URL = (os.getenv('WEBAPP_URL') or os.getenv('RENDER_EXTERNAL_URL') or '').rstrip('/')
 ADMIN_PHONE = os.getenv('ADMIN_PHONE', '+998 91-474-44-89')
 logging.basicConfig(level=logging.INFO)
 dp = Dispatcher()

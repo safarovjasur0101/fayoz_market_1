@@ -1,2 +1,9 @@
-# FAYOZ MARKET V7
-GitHub Pages emas: GitHub faqat kod saqlash uchun. Render Python web service (doimiy disk bilan) ishlating. ZIP ichidagi fayllarni repo asosiy papkasiga yuklang. Render Blueprint orqali render.yaml ni tanlang. BOT_TOKEN ni maxfiy environment variable sifatida kiriting. WEBAPP_URL ga Render bergan haqiqiy HTTPS manzilni kiriting (github.io emas). Eski bot polling jarayonini to‘xtating. Start command: python run.py. /health manzilida ok va token_configured true bo‘lishi kerak. Telegramda /start yuboring va yangi xabardagi Marketni ochish tugmasini bosing. Asosiy adminlar 6780926919 va 8576890662; server imzoni tekshiradi. Admin panel avtomatik ochiladi. Mahsulot qo‘shish, savat, buyurtma tasdiqlash, oylik hisobot, kam qoldiq, CSV mavjud. Eski bazani saqlash uchun market.db ni yangi doimiy diskka ko‘chiring; aks holda yangi bo‘sh baza yaratiladi. Render doimiy disk uchun pullik tarif talab qilishi mumkin. Tokenni GitHubga yuklamang. Lokal sinov uchun .env.example nusxasini .env qiling; HTTPS manzil kerak. Bir vaqtning o‘zida faqat bitta bot polling jarayoni ishlasin.
+# FAYOZ MARKET V7.2
+1. ZIP fayllarini GitHub repo asosiy papkasiga yuklang (token yoki .env yuklamang).
+2. Render.com > New > Blueprint orqali repo tanlang. Doimiy disk pullik bo‘lishi mumkin.
+3. BOT_TOKEN maxfiy qiymatini kiriting. WEBAPP_URL shart emas: Render manzili avtomatik olinadi.
+4. Start command: python run.py. Eski polling botni to‘xtating.
+5. Render HTTPS manzilida /health ni tekshiring. Telegramda /start yuboring va yangi inline tugmani bosing.
+6. Adminlar: 6780926919 va 8576890662.
+7. GitHub Pages ixtiyoriy: config.js ichidagi bo‘sh qiymatni haqiqiy Render HTTPS manziliga almashtiring. Token emas. Botni Render manziliga yo‘naltiring.
+8. Eski market.db faylini doimiy diskka ko‘chirmasangiz, yangi baza ochiladi.

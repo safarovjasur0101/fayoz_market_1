@@ -8,8 +8,6 @@ services:
     envVars:
       - key: BOT_TOKEN
         sync: false
-      - key: WEBAPP_URL
-        sync: false
       - key: DB_PATH
         value: /var/data/market.db
     disk:
