@@ -1,0 +1,4 @@
+Flask>=3.0,<4
+python-dotenv>=1,<2
+python-telegram-bot>=21,<23
+gunicorn>=22,<24
