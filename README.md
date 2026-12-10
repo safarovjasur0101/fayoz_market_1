@@ -1,10 +1,2 @@
-# FAYOZ MARKET V5
-GitHub Pages emas: ilova va API bitta HTTPS Python serverda ishlaydi.
-1. Python 3.11+; pip install -r requirements.txt
-2. .env.example nusxasini .env deb saqlang. BOT_TOKEN va WEBAPP_URL (Python hosting HTTPS manzili) kiriting. Tokenni GitHubga yuklamang.
-3. Hostingda gunicorn -b 0.0.0.0:$PORT app:app ishga tushiring. DB_PATH doimiy diskdagi market.db fayliga yo‘nalsin. /health manzilini tekshiring.
-4. Shu serverda, shu DB_PATH bilan alohida jarayonda python main.py ishga tushiring. Eski bot polling jarayonini to‘xtating.
-5. Telegramda /start va xabardagi Marketni ochish tugmasini bosing. Asosiy adminlar: 8576890662 va 6780926919. Ikkalasi ham teng huquqli va o‘chirilmaydi. Admin panel orqali mahsulot qo‘shing.
-Buyurtma tasdiqlanganda ombor kamayadi. Onlayn to‘lov yo‘q. Eski V4 bazasiga yangi ustunlar avtomatik qo‘shiladi; eski sotuv tannarxi noma’lum bo‘lsa 0 hisoblanadi. Zaxira nusxa oling.
-
-V6: Oylik hisobot (Toshkent UTC+5), 0–5 dona qolgan mahsulotlar, adminlar bo‘yicha sotuv, eng ko‘p sotilgan mahsulotlar, CSV eksport, qurilmada saqlanadigan sevimlilar. Foyda — yalpi foyda, xarajatlar hisobga olinmaydi. CSV barcha davrni qamraydi. Jonli Telegram sinovi talab qilinadi. Python server va doimiy disk zarur; GitHub Pages yetarli emas.
+# FAYOZ MARKET V7
+GitHub Pages emas: GitHub faqat kod saqlash uchun. Render Python web service (doimiy disk bilan) ishlating. ZIP ichidagi fayllarni repo asosiy papkasiga yuklang. Render Blueprint orqali render.yaml ni tanlang. BOT_TOKEN ni maxfiy environment variable sifatida kiriting. WEBAPP_URL ga Render bergan haqiqiy HTTPS manzilni kiriting (github.io emas). Eski bot polling jarayonini to‘xtating. Start command: python run.py. /health manzilida ok va token_configured true bo‘lishi kerak. Telegramda /start yuboring va yangi xabardagi Marketni ochish tugmasini bosing. Asosiy adminlar 6780926919 va 8576890662; server imzoni tekshiradi. Admin panel avtomatik ochiladi. Mahsulot qo‘shish, savat, buyurtma tasdiqlash, oylik hisobot, kam qoldiq, CSV mavjud. Eski bazani saqlash uchun market.db ni yangi doimiy diskka ko‘chiring; aks holda yangi bo‘sh baza yaratiladi. Render doimiy disk uchun pullik tarif talab qilishi mumkin. Tokenni GitHubga yuklamang. Lokal sinov uchun .env.example nusxasini .env qiling; HTTPS manzil kerak. Bir vaqtning o‘zida faqat bitta bot polling jarayoni ishlasin.

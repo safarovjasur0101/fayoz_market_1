@@ -83,10 +83,10 @@ async def finish(message: types.Message, state: FSMContext):
     await message.answer(f'Admin {uid}: '+('qo‘shildi' if adding else 'o‘chirildi'), reply_markup=menu(message.from_user.id))
 
 async def main():
-    if not TOKEN or not WEBAPP_URL.startswith('https://'):
-        raise SystemExit('.env faylida BOT_TOKEN va HTTPS WEBAPP_URL sozlang.')
+    if not TOKEN or not WEBAPP_URL.startswith('https://') or 'github.io' in WEBAPP_URL or 'YOUR-DOMAIN' in WEBAPP_URL:
+        raise SystemExit('.env faylida BOT_TOKEN va Python hosting HTTPS WEBAPP_URL sozlang (GitHub Pages emas).')
     async with Bot(token=TOKEN) as bot:
         await bot.delete_webhook(drop_pending_updates=False)
-        await dp.start_polling(bot)
+        await dp.start_polling(bot, handle_signals=False)
 
 if __name__ == '__main__': asyncio.run(main())
