@@ -1,6 +1,6 @@
 import os, sqlite3, hmac, hashlib, time, json, base64
 from urllib.parse import parse_qsl
-from flask import Flask, request, jsonify, render_template, abort
+from flask import Flask, request, jsonify, send_from_directory, abort
 from dotenv import load_dotenv
 load_dotenv()
 app=Flask(__name__); app.config['MAX_CONTENT_LENGTH']=5*1024*1024
@@ -24,7 +24,17 @@ def user():
  except (KeyError,ValueError,TypeError): abort(401)
  return uid
 @app.route('/')
-def home(): return render_template('index.html')
+def home(): return send_from_directory(app.root_path,'index.html')
+@app.get('/config.js')
+def config(): return send_from_directory(app.root_path,'config.js')
+@app.after_request
+def cors(response):
+ if request.headers.get('Origin') == 'https://safarovjasur0101.github.io':
+  response.headers['Access-Control-Allow-Origin']='https://safarovjasur0101.github.io'
+  response.headers['Access-Control-Allow-Headers']='Content-Type, X-Telegram-Data'
+  response.headers['Access-Control-Allow-Methods']='GET, POST, DELETE, OPTIONS'
+  response.headers['Vary']='Origin'
+ return response
 @app.get('/api/data')
 def data():
  uid=user()
