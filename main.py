@@ -6,7 +6,7 @@ from aiogram.filters import CommandStart, Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import WebAppInfo, MenuButtonWebApp, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
-from app import db, is_admin, ADMIN, TOKEN
+from app import db, is_admin, ADMIN, TOKEN, OWNERS
 
 WEBAPP_URL = os.getenv('WEBAPP_URL', '')
 ADMIN_PHONE = os.getenv('ADMIN_PHONE', '+998 91-474-44-89')
@@ -20,7 +20,7 @@ class AdminState(StatesGroup):
 
 def menu(uid):
     rows = [[KeyboardButton(text='📱 Marketga kirish')], [KeyboardButton(text='📞 Aloqa')]]
-    if uid == ADMIN:
+    if uid in OWNERS:
         rows += [[KeyboardButton(text='➕ Admin qo‘shish'), KeyboardButton(text='➖ Admin o‘chirish')], [KeyboardButton(text='👥 Adminlar')]]
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
 
@@ -48,39 +48,39 @@ async def contact(message: types.Message):
 @dp.message(Command('addadmin'))
 @dp.message(F.text == '➕ Admin qo‘shish')
 async def add(message: types.Message, state: FSMContext):
-    if message.from_user.id != ADMIN or message.chat.type != 'private': return
+    if message.from_user.id not in OWNERS or message.chat.type != 'private': return
     await state.set_state(AdminState.add)
     await message.answer('Yangi admin Telegram ID raqamini yuboring. /cancel — bekor qilish.')
 
 @dp.message(Command('removeadmin'))
 @dp.message(F.text == '➖ Admin o‘chirish')
 async def remove(message: types.Message, state: FSMContext):
-    if message.from_user.id != ADMIN or message.chat.type != 'private': return
+    if message.from_user.id not in OWNERS or message.chat.type != 'private': return
     await state.set_state(AdminState.remove)
     await message.answer('O‘chiriladigan admin ID raqamini yuboring.')
 
 @dp.message(Command('admins'))
 @dp.message(F.text == '👥 Adminlar')
 async def admins(message: types.Message):
-    if message.from_user.id != ADMIN or message.chat.type != 'private': return
+    if message.from_user.id not in OWNERS or message.chat.type != 'private': return
     with db() as c: ids = [str(r[0]) for r in c.execute('SELECT uid FROM admins ORDER BY uid')]
-    await message.answer(f'Asosiy admin: {ADMIN}\nQo‘shimcha adminlar: '+(', '.join(ids) or 'Yo‘q'))
+    await message.answer(f'Asosiy adminlar: {", ".join(map(str, sorted(OWNERS)))}\nQo‘shimcha adminlar: '+(', '.join(ids) or 'Yo‘q'))
 
 @dp.message(AdminState.add)
 @dp.message(AdminState.remove)
 async def finish(message: types.Message, state: FSMContext):
-    if message.from_user.id != ADMIN or message.chat.type != 'private':
+    if message.from_user.id not in OWNERS or message.chat.type != 'private':
         await state.clear(); return
     try:
         uid = int(message.text or '')
-        if not 0 < uid < 2**53 or uid == ADMIN: raise ValueError
+        if not 0 < uid < 2**53 or uid in OWNERS: raise ValueError
     except ValueError:
         await message.answer('To‘g‘ri Telegram ID kiriting (asosiy admin ID emas).'); return
     adding = await state.get_state() == AdminState.add.state
     with db() as c:
         c.execute('INSERT OR IGNORE INTO admins(uid) VALUES(?)' if adding else 'DELETE FROM admins WHERE uid=?', (uid,))
     await state.clear()
-    await message.answer(f'Admin {uid}: '+('qo‘shildi' if adding else 'o‘chirildi'), reply_markup=menu(ADMIN))
+    await message.answer(f'Admin {uid}: '+('qo‘shildi' if adding else 'o‘chirildi'), reply_markup=menu(message.from_user.id))
 
 async def main():
     if not TOKEN or not WEBAPP_URL.startswith('https://'):
