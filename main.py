@@ -5,10 +5,10 @@ from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import CommandStart, Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
-from aiogram.types import WebAppInfo, MenuButtonWebApp, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import WebAppInfo, MenuButtonWebApp, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
 from app import db, is_admin, ADMIN, TOKEN
 
-WEBAPP_URL = os.getenv('WEBAPP_URL') or 'https://safarovjasur0101.github.io/fayoz_market_1/'
+WEBAPP_URL = os.getenv('WEBAPP_URL', '')
 ADMIN_PHONE = os.getenv('ADMIN_PHONE', '+998 91-474-44-89')
 logging.basicConfig(level=logging.INFO)
 dp = Dispatcher()
@@ -19,7 +19,7 @@ class AdminState(StatesGroup):
     remove = State()
 
 def menu(uid):
-    rows = [[KeyboardButton(text='📱 Marketga kirish', web_app=WebAppInfo(url=WEBAPP_URL))], [KeyboardButton(text='📞 Aloqa')]]
+    rows = [[KeyboardButton(text='📱 Marketga kirish')], [KeyboardButton(text='📞 Aloqa')]]
     if uid == ADMIN:
         rows += [[KeyboardButton(text='➕ Admin qo‘shish'), KeyboardButton(text='➖ Admin o‘chirish')], [KeyboardButton(text='👥 Adminlar')]]
     return ReplyKeyboardMarkup(keyboard=rows, resize_keyboard=True)
@@ -30,6 +30,11 @@ async def start(message: types.Message, state: FSMContext, bot: Bot):
     await state.clear()
     await bot.set_chat_menu_button(chat_id=message.chat.id, menu_button=MenuButtonWebApp(text='Marketga kirish', web_app=WebAppInfo(url=WEBAPP_URL)))
     await message.answer(f'Assalomu alaykum, {message.from_user.first_name}!\nFAYOZ MARKET botiga xush kelibsiz.', reply_markup=menu(message.from_user.id))
+    await open_market(message)
+
+@dp.message(F.text == '📱 Marketga kirish')
+async def open_market(message: types.Message):
+    await message.answer('Marketni quyidagi tugma orqali oching:', reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='🛍 Marketni ochish', web_app=WebAppInfo(url=WEBAPP_URL))]]))
 
 @dp.message(Command('cancel'))
 async def cancel(message: types.Message, state: FSMContext):

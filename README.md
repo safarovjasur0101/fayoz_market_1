@@ -1,10 +1,8 @@
-# FAYOZ MARKET — FIX
-
-1. GitHub Pages reposiga index.html, config.js va .nojekyll fayllarini asosiy papkaga yuklang. Settings > Pages > main / (root).
-2. Python HTTPS hostingga app.py, main.py, index.html, config.js, requirements.txt fayllarini joylang. Doimiy diskda DB_PATH sozlang.
-3. Serverda .env.example dan .env yarating, BOT_TOKEN va WEBAPP_URL ni kiriting. WEBAPP_URL=https://safarovjasur0101.github.io/fayoz_market_1/ . Tokenni GitHubga yuklamang.
-4. pip install -r requirements.txt; gunicorn -b 0.0.0.0:8000 app:app (hosting portiga moslang).
-5. GitHubdagi config.js ichida window.FAYOZ_API_URL qiymatini serverning HTTPS manziliga almashtiring.
-6. Serverda alohida jarayonda python main.py ishga tushiring. Bot orqali /start bosing.
-Muqobil: GitHub Pages ishlatmasdan WEBAPP_URL ni backend HTTPS manziliga sozlang, serverdagi config.js bo‘sh qolsin.
-Jonli Telegram va hosting sinovi kerak. Onlayn to‘lov ulanmagan.
+# FAYOZ MARKET V4
+Tavsiya: frontend va backendni bitta HTTPS Python hostingda ishlating. GitHub Pages shart emas. Bot va server bitta doimiy SQLite bazasidan foydalanishi kerak.
+1. Python 3.11+, pip install -r requirements.txt
+2. .env.example ni .env qilib nusxalang. BOT_TOKEN va WEBAPP_URL (Python hosting HTTPS manzili) kiriting. Tokenni GitHubga yuklamang.
+3. Server: gunicorn -b 0.0.0.0:8000 app:app (hosting portiga moslang). DB_PATH doimiy diskdagi fayl bo‘lsin.
+4. Shu muhitda python main.py. Eski bot polling jarayonini to‘xtating.
+5. Botga /start yuboring, xabar ichidagi Marketni ochish tugmasini bosing. Asosiy admin 8576890662 bo‘lsa + Mahsulot chiqadi.
+GitHub Pages ishlatilsa config.js ichida FAYOZ_API_URL ni backend HTTPS manziliga sozlang, WEBAPP_URL esa Pages manzili bo‘lsin. Backend baribir kerak.
