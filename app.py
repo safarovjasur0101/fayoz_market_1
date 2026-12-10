@@ -1,4 +1,4 @@
-import os, sqlite3, hmac, hashlib, time, json, base64
+import secrets, os, sqlite3, hmac, hashlib, time, json, base64
 from urllib.parse import parse_qsl
 from flask import Flask, request, jsonify, send_from_directory, abort
 from dotenv import load_dotenv
@@ -19,8 +19,35 @@ with db() as c:
 def health(): return jsonify(ok=True,token_configured=bool(TOKEN))
 def is_admin(uid):
  with db() as c: return uid in OWNERS or c.execute('SELECT 1 FROM admins WHERE uid=?',(uid,)).fetchone() is not None
+with db() as c:
+ c.execute('CREATE TABLE IF NOT EXISTS login_codes(code TEXT PRIMARY KEY, uid INTEGER, expires INTEGER)')
+ c.execute('CREATE TABLE IF NOT EXISTS login_sessions(token TEXT PRIMARY KEY, uid INTEGER, expires INTEGER)')
+def make_login_code(uid):
+ code=secrets.token_urlsafe(18)
+ with db() as c:
+  c.execute('DELETE FROM login_codes WHERE expires<? OR uid=?',(int(time.time()),uid))
+  c.execute('INSERT INTO login_codes VALUES(?,?,?)',(code,uid,int(time.time())+300))
+ return code
+@app.post('/api/login')
+def login():
+ if not TOKEN: abort(503)
+ code=str((request.get_json(silent=True) or {}).get('code',''))
+ with db() as c:
+  c.execute('BEGIN IMMEDIATE')
+  row=c.execute('SELECT uid FROM login_codes WHERE code=? AND expires>?',(code,int(time.time()))).fetchone()
+  if not row: abort(401)
+  c.execute('DELETE FROM login_codes WHERE code=?',(code,))
+  c.execute('DELETE FROM login_sessions WHERE expires<?',(int(time.time()),))
+  token=secrets.token_urlsafe(32)
+  c.execute('INSERT INTO login_sessions VALUES(?,?,?)',(token,row['uid'],int(time.time())+3600))
+ return jsonify(token=token)
 def user():
  if not TOKEN: abort(503)
+ session=request.headers.get('X-Fayoz-Session','')
+ if session:
+  with db() as c: row=c.execute('SELECT uid FROM login_sessions WHERE token=? AND expires>?',(session,int(time.time()))).fetchone()
+  if not row: abort(401)
+  return row['uid']
  pairs=dict(parse_qsl(request.headers.get('X-Telegram-Data',''),keep_blank_values=True)); sig=pairs.pop('hash',''); check='\n'.join(k+'='+v for k,v in sorted(pairs.items())); key=hmac.new(b'WebAppData',TOKEN.encode(),hashlib.sha256).digest()
  if not hmac.compare_digest(sig,hmac.new(key,check.encode(),hashlib.sha256).hexdigest()): abort(401)
  try:
@@ -36,7 +63,7 @@ def config(): return send_from_directory(app.root_path,'config.js')
 def cors(response):
  if request.headers.get('Origin') == 'https://safarovjasur0101.github.io':
   response.headers['Access-Control-Allow-Origin']='https://safarovjasur0101.github.io'
-  response.headers['Access-Control-Allow-Headers']='Content-Type, X-Telegram-Data'
+  response.headers['Access-Control-Allow-Headers']='Content-Type, X-Telegram-Data, X-Fayoz-Session'
   response.headers['Access-Control-Allow-Methods']='GET, POST, DELETE, OPTIONS'
   response.headers['Vary']='Origin'
  return response

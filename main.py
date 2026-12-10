@@ -6,7 +6,7 @@ from aiogram.filters import CommandStart, Command, StateFilter
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.types import WebAppInfo, MenuButtonWebApp, ReplyKeyboardMarkup, KeyboardButton, InlineKeyboardMarkup, InlineKeyboardButton
-from app import db, is_admin, ADMIN, TOKEN, OWNERS
+from app import db, is_admin, ADMIN, TOKEN, OWNERS, make_login_code
 
 WEBAPP_URL = (os.getenv('WEBAPP_URL') or os.getenv('RENDER_EXTERNAL_URL') or '').rstrip('/')
 ADMIN_PHONE = os.getenv('ADMIN_PHONE', '+998 91-474-44-89')
@@ -35,6 +35,11 @@ async def start(message: types.Message, state: FSMContext, bot: Bot):
 @dp.message(F.text == '📱 Marketga kirish')
 async def open_market(message: types.Message):
     await message.answer('Marketni quyidagi tugma orqali oching:', reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text='🛍 Marketni ochish', web_app=WebAppInfo(url=WEBAPP_URL))]]))
+
+@dp.message(Command('login'))
+async def login_code(message: types.Message):
+    code=make_login_code(message.from_user.id)
+    await message.answer('Bir martalik kirish kodi (5 daqiqa). Hech kimga bermang. Mini App ichidagi kod maydoniga kiriting:\n'+code)
 
 @dp.message(Command('cancel'))
 async def cancel(message: types.Message, state: FSMContext):
